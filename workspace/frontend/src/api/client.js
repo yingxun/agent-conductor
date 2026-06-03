@@ -11,7 +11,20 @@ async function request(path, options = {}) {
   return data
 }
 
-export const getItems  = ()           => request('/api/items')
-export const createItem = (name)      => request('/api/items', { method: 'POST', body: JSON.stringify({ name }) })
-export const updateItem = (id, patch) => request(`/api/items/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
-export const deleteItem = (id)        => request(`/api/items/${id}`, { method: 'DELETE' })
+export const getTasks = () =>
+  request('/api/tasks')
+
+export const createTask = (title) =>
+  request('/api/tasks', {
+    method: 'POST',
+    body: JSON.stringify({ title }),
+  })
+
+export const updateTask = (id, patch) =>
+  request(`/api/tasks/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  })
+
+export const deleteTask = (id) =>
+  request(`/api/tasks/${id}`, { method: 'DELETE' })

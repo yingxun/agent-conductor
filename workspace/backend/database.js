@@ -2,13 +2,13 @@ import Database from 'better-sqlite3'
 
 const db = new Database(process.env.DB_PATH ?? 'data.db')
 
-// Schema created here; routes import this module
+// US005: Create tasks table on startup if it doesn't exist
 db.exec(`
-  CREATE TABLE IF NOT EXISTS items (
+  CREATE TABLE IF NOT EXISTS tasks (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    name       TEXT    NOT NULL,
+    title      TEXT    NOT NULL,
     done       INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S.000Z', 'now'))
   )
 `)
 
