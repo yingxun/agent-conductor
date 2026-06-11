@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  /* S8 dark navy palette */
+  --color-bg:       #101828;
+  --color-surface:  #1a2229;
+  --color-surface2: #262e36;
+  --color-border:   #343d4e;
+  --color-muted:    #66798c;
+  --color-body:     #e7e8e8;
+  --color-subtle:   #8fa3b4;
+
+  /* S8 brand accent colors */
+  --color-active:   #00c758;
+  --color-done:     #00c758;
+  --color-failed:   #ef4444;
+  --color-rework:   #f7682c;
+  --color-idle:     #4a5565;
+  --color-ready:    #0179e9;
+
+  /* agent type colors */
+  --color-fe:       #0179e9;
+  --color-be:       #00c758;
+  --color-both:     #f7682c;
+
+  --animate-glow: glow 1.2s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(1.5); }
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-body);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  min-height: 100vh;
+  padding: 32px 40px;
+}
+
+#root { min-height: 100vh; }

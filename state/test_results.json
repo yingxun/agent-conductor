@@ -2,5 +2,7 @@
   "_comment": "Written by tester agent. Do not edit manually.",
   "all_passed": false,
   "run_at": null,
+  "frontend_tests": null,
+  "backend_tests": null,
   "results": []
 }

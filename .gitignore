@@ -1,0 +1,15 @@
+# Personal Claude overrides — agents/, skills/, settings.json stay tracked
+.claude/settings.local.json
+.claude/**/*.local.*
+
+# Generated workspace artifacts
+workspace/**/node_modules/
+workspace/**/dist/
+workspace/backend/*.db
+workspace/backend/*.sqlite
+
+dashboard/**/node_modules/
+dashboard/client/dist/
+
+# OS cruft
+.DS_Store
