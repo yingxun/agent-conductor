@@ -8,5 +8,8 @@ workspace/**/dist/
 workspace/backend/*.db
 workspace/backend/*.sqlite
 
+dashboard/**/node_modules/
+dashboard/client/dist/
+
 # OS cruft
 .DS_Store

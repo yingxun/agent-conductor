@@ -93,7 +93,7 @@ Check:
 ## PR description template
 
 ```markdown
-## AgentForge MVP — {brief title}
+## AgentMaestro MVP — {brief title}
 
 {1-2 sentence summary of what was built}
 
@@ -111,7 +111,7 @@ Check:
 {any known limitations or deferred improvements}
 
 ---
-🤖 Built by AgentForge — autonomous multi-agent development system
+🤖 Built by AgentMaestro — autonomous multi-agent development system
 ```
 
 ## Required change format

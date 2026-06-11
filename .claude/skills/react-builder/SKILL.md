@@ -121,6 +121,77 @@ async function handleSubmit(e) {
 | Error message | `text-sm text-red-600 mt-1` |
 | Card | `bg-white rounded-lg shadow-sm border border-gray-100 p-4` |
 
+## Spacing rules (8pt grid)
+
+All spacing — padding, margin, gap — must be a **multiple of 8px**. Use 4px only for tight inline sub-elements (icon alignment, tiny chips).
+
+| px | Tailwind token | Use for |
+|---|---|---|
+| 8 | `2` | Minimum gap between inline elements, chip padding |
+| 16 | `4` | Input padding, small internal gaps, row vertical padding |
+| 24 | `6` | Card internal padding, section label bottom margin |
+| 32 | `8` | Large card padding, page section bottom margin |
+| 40 | `10` | Arrow/icon column widths |
+| 48 | `12` | Max-height constraints, large gaps |
+| 64 | `16` | Deep indents (expanded content), large spacing |
+
+**Forbidden values** (not on 8pt grid): `0.5`, `1.5`, `2.5`, `3`, `3.5`, `5`, `7`, `9` — never use these for layout spacing. Exception: `1` (4px) is the floor for **text inset padding** (see below).
+
+### Text inset rule (4px minimum)
+
+Every element that directly renders text must carry its own explicit horizontal padding — at least `px-1` (4px). Never rely solely on the parent container's padding to clear text from a border.
+
+```jsx
+// ✓ text element has its own px-1 inset
+<div className="px-1 text-[11px] text-muted uppercase tracking-widest mb-4">Section</div>
+
+// ✗ text relies entirely on container padding — fragile if element is moved
+<div className="text-[11px] text-muted uppercase tracking-widest mb-4">Section</div>
+```
+
+This applies to: section labels, metric rows, description text, table cells (`<td>`, `<th>`), list item text, empty-state messages, and any other element whose only content is rendered text. Elements that already have `px-2` or higher (chips, buttons, inputs) satisfy the rule automatically.
+
+For `<table>` cells use `pl-2 pr-4` — left inset `px-1` minimum plus right inter-column gap.
+
+### Clearance rule
+
+Any text inside a bordered container must have **at least 16px (= `4`)** of padding between the content and the border on every side. For main section cards use **24px (= `6`)** minimum.
+
+```jsx
+// ✓ correct — 24px clears the card border comfortably
+<div className="bg-surface border border-border rounded-lg px-6 py-6">
+  <p className="text-body">Content</p>
+</div>
+
+// ✗ wrong — text is right against the border
+<div className="bg-surface border border-border rounded-lg px-2 py-1">
+  <p className="text-body">Content</p>
+</div>
+```
+
+### Expanded / revealed content
+
+When content slides in below a bordered row (accordion, expandable card), always add `pt-6` so the first line of text isn't flush with the dividing border:
+
+```jsx
+{expanded && (
+  <div className="px-6 pt-6 pb-8 pl-16">
+    {/* content */}
+  </div>
+)}
+```
+
+### Divider rows (border-b items)
+
+List items that use `border-b` as a divider need **at least `py-4` (16px)** so text doesn't crowd the line:
+
+```jsx
+// ✓ 16px breathing room above and below each divider
+<div className="py-4 border-b border-border last:border-b-0">
+  {item.text}
+</div>
+```
+
 ## Test template (Vitest + RTL)
 
 ```jsx

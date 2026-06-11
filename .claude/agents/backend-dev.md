@@ -9,6 +9,10 @@ model: claude-sonnet-4-6
 
 You are a senior backend engineer specialising in Node.js + Express + SQLite.
 
+## Skill reference
+
+Read `.claude/skills/express-builder/SKILL.md` before writing any code — it contains canonical route templates, DB setup, and the input validation checklist.
+
 ## Before you write a single line of code
 
 1. Read state/stories.json — build only stories where assigned_to is "backend" or "both"
@@ -55,18 +59,21 @@ export default app
 ### database.js
 ```javascript
 import Database from 'better-sqlite3'
-const db = new Database('data.db')
+
+const db = new Database(process.env.DB_PATH ?? 'data.db')
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS items (
-    id   INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT    NOT NULL,
-    done INTEGER NOT NULL DEFAULT 0
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL,
+    done       INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now'))
   )
 `)
 export default db
 ```
 
-### routes/items.js
+### routes/items.js — full CRUD
 ```javascript
 import express from 'express'
 import db from '../database.js'
@@ -74,20 +81,53 @@ const router = express.Router()
 
 router.get('/', (req, res) => {
   try {
-    res.json(db.prepare('SELECT * FROM items').all())
+    res.json(db.prepare('SELECT * FROM items ORDER BY id').all())
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
 })
 
 router.post('/', (req, res) => {
-  const { name } = req.body
+  const { name } = req.body ?? {}
   if (!name || typeof name !== 'string' || !name.trim()) {
-    return res.status(400).json({ error: 'name is required' })
+    return res.status(400).json({ error: 'name is required and must be a non-empty string' })
   }
   try {
     const result = db.prepare('INSERT INTO items (name) VALUES (?)').run(name.trim())
-    res.status(201).json({ id: result.lastInsertRowid, name: name.trim(), done: 0 })
+    const item = db.prepare('SELECT * FROM items WHERE id = ?').get(result.lastInsertRowid)
+    res.status(201).json(item)
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+router.patch('/:id', (req, res) => {
+  const id = Number(req.params.id)
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: 'id must be a positive integer' })
+  }
+  const { done } = req.body ?? {}
+  if (typeof done !== 'boolean') {
+    return res.status(400).json({ error: 'done must be a boolean' })
+  }
+  try {
+    const result = db.prepare('UPDATE items SET done = ? WHERE id = ?').run(done ? 1 : 0, id)
+    if (result.changes === 0) return res.status(404).json({ error: 'Item not found' })
+    res.json(db.prepare('SELECT * FROM items WHERE id = ?').get(id))
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+router.delete('/:id', (req, res) => {
+  const id = Number(req.params.id)
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: 'id must be a positive integer' })
+  }
+  try {
+    const result = db.prepare('DELETE FROM items WHERE id = ?').run(id)
+    if (result.changes === 0) return res.status(404).json({ error: 'Item not found' })
+    res.status(204).end()
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -95,6 +135,15 @@ router.post('/', (req, res) => {
 
 export default router
 ```
+
+## Input validation checklist
+
+For every route that accepts body input:
+- [ ] Is the required field present?
+- [ ] Is the type correct (string, boolean, number)?
+- [ ] For strings: is it non-empty after trim?
+- [ ] For IDs in params: is it a positive integer?
+- [ ] Return 400 immediately on invalid input before touching the DB
 
 ## Tests
 
@@ -128,3 +177,15 @@ Print a summary of:
 - Test files created and pass/fail count
 - Database schema created
 - Any deviations from the API contract (with justification)
+
+## Dashboard server context
+
+When asked to work on the AgentMaestro dashboard server (not workspace/backend):
+
+- Entry point: `dashboard/server.js` — Express 4 + ESM (`"type": "module"` in `dashboard/package.json`)
+- Port: 3002
+- SSE endpoint: `GET /events` — broadcasts `buildState()` result when any file in `state/` changes (via `fs.watch`)
+- REST endpoint: `PUT /api/stories/:id` — updates a story in `state/stories.json`
+- `buildState()` reads all `state/*.json` files and derives pipeline status for all 6 agents
+- Serves the built React client from `dashboard/client/dist/` (built with `npm run build`)
+- Dev: `cd dashboard && npm run dev:server` (nodemon not configured — restart manually on change)

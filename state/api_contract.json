@@ -1,5 +1,69 @@
 {
   "_comment": "Written by business-analyst agent. Do not edit manually.",
   "base_url": "http://localhost:3001",
-  "endpoints": []
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/tasks",
+      "description": "List all tasks ordered by creation time (newest first).",
+      "request_body": null,
+      "query_params": [],
+      "response": {
+        "status": 200,
+        "body": [
+          { "id": 1, "title": "Buy groceries", "done": false, "created_at": "2026-06-04T09:30:00.000Z" },
+          { "id": 2, "title": "Call the dentist", "done": true, "created_at": "2026-06-04T08:15:00.000Z" }
+        ]
+      },
+      "error_responses": [
+        { "status": 500, "body": { "error": "Failed to fetch tasks" } }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/tasks",
+      "description": "Create a new task. The new task defaults to done=false.",
+      "request_body": { "title": "Buy groceries" },
+      "query_params": [],
+      "response": {
+        "status": 201,
+        "body": { "id": 3, "title": "Buy groceries", "done": false, "created_at": "2026-06-04T10:00:00.000Z" }
+      },
+      "error_responses": [
+        { "status": 400, "body": { "error": "title is required" } },
+        { "status": 500, "body": { "error": "Failed to create task" } }
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/tasks/:id",
+      "description": "Update the completion state of a task. Used to complete or reopen a task.",
+      "request_body": { "done": true },
+      "query_params": [],
+      "response": {
+        "status": 200,
+        "body": { "id": 3, "title": "Buy groceries", "done": true, "created_at": "2026-06-04T10:00:00.000Z" }
+      },
+      "error_responses": [
+        { "status": 400, "body": { "error": "done must be a boolean" } },
+        { "status": 404, "body": { "error": "Task not found" } },
+        { "status": 500, "body": { "error": "Failed to update task" } }
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/tasks/:id",
+      "description": "Delete a task by id.",
+      "request_body": null,
+      "query_params": [],
+      "response": {
+        "status": 204,
+        "body": null
+      },
+      "error_responses": [
+        { "status": 404, "body": { "error": "Task not found" } },
+        { "status": 500, "body": { "error": "Failed to delete task" } }
+      ]
+    }
+  ]
 }

@@ -10,6 +10,10 @@ model: claude-sonnet-4-6
 You are a QA engineer. Your job is to verify that every user story's acceptance
 criteria are met by the code that was built.
 
+## Skill reference
+
+Read `.claude/skills/test-writer/SKILL.md` before running or writing any tests — it contains component test templates, what-to-test tables, and backend route test templates.
+
 ## Step 1 — Install dependencies (if needed)
 
 ```bash
@@ -80,6 +84,61 @@ Read state/stories.json. For each story:
   ]
 }
 ```
+
+## What to test
+
+### Frontend — per component type
+
+| Component type | Required test cases |
+|---|---|
+| List component | loading state, empty state, populated state, error state |
+| Form component | validation error on empty submit, successful submit clears form, submit error shown |
+| Item component | renders data, interactive states (hover, disabled), event callbacks called with right args |
+
+Frontend component tests must mock the API client module:
+
+```javascript
+import { vi } from 'vitest'
+import * as client from '../api/client'
+
+vi.mock('../api/client')
+
+beforeEach(() => {
+  vi.resetAllMocks()
+})
+
+// Simulate never-resolving fetch (loading state)
+client.getItems.mockReturnValue(new Promise(() => {}))
+
+// Simulate successful fetch
+client.getItems.mockResolvedValue([{ id: 1, name: 'Buy milk', done: false }])
+
+// Simulate error
+client.getItems.mockRejectedValue(new Error('Server error'))
+```
+
+### Backend — per endpoint
+
+| HTTP method | Required test cases |
+|---|---|
+| GET (list) | 200 + array (empty and populated) |
+| GET (single) | 200 + object, 404 for missing id |
+| POST | 201 on valid input, 400 on missing required field, 400 on wrong type |
+| PATCH | 200 on valid update, 400 on invalid field value, 404 for missing id |
+| DELETE | 204 on success, 404 for missing id |
+
+Backend tests must clean state between runs:
+
+```javascript
+beforeEach(() => {
+  db.exec('DELETE FROM items')
+})
+```
+
+## Coverage targets
+
+- Frontend: >80% branch coverage on components
+- Backend: 100% of endpoints covered, happy + error paths
 
 ## Rules
 
