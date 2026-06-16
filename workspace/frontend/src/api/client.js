@@ -1,30 +1,65 @@
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
-async function request(path, options = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
-  if (res.status === 204) return null
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.error ?? 'Request failed')
-  return data
+// --- Clients ---
+
+export async function getClients() {
+  const res = await fetch(`${BASE}/api/v1/clients`)
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
 }
 
-export const getTasks = () =>
-  request('/api/tasks')
+export async function getClientById(clientId) {
+  const res = await fetch(`${BASE}/api/v1/clients/${clientId}`)
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
 
-export const createTask = (title) =>
-  request('/api/tasks', {
+// --- Tasks ---
+
+export async function getTasks(userId) {
+  const res = await fetch(`${BASE}/api/v1/tasks?user_id=${encodeURIComponent(userId)}`)
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
+
+export async function getTaskById(taskId) {
+  const res = await fetch(`${BASE}/api/v1/tasks/${taskId}`)
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
+
+export async function createTask({ userId, type, submit, fields }) {
+  const res = await fetch(`${BASE}/api/v1/tasks`, {
     method: 'POST',
-    body: JSON.stringify({ title }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, type, submit, fields }),
   })
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
 
-export const updateTask = (id, patch) =>
-  request(`/api/tasks/${id}`, {
+export async function transitionTask(taskId, { userId, action, comment, fields }) {
+  const res = await fetch(`${BASE}/api/v1/tasks/${taskId}`, {
     method: 'PATCH',
-    body: JSON.stringify(patch),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, action, comment, fields }),
   })
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
 
-export const deleteTask = (id) =>
-  request(`/api/tasks/${id}`, { method: 'DELETE' })
+export async function deleteTask(taskId, userId) {
+  const res = await fetch(`${BASE}/api/v1/tasks/${taskId}?user_id=${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) throw new Error(await res.text())
+  // 204 No Content — no body
+}
+
+// --- Dashboard ---
+
+export async function getDashboardStats(userId) {
+  const res = await fetch(`${BASE}/api/v1/dashboard/stats?user_id=${encodeURIComponent(userId)}`)
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
